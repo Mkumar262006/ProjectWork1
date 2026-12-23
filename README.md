@@ -1,59 +1,91 @@
-## Title of the Project
-Small description about the project like one below
-The integration of a chatbot within a hostel booking system, aimed at streamlining the reservation process for students and improving the overall user experience.
+# Uncertainty-Aware Deep Reinforcement Learning for Dynamic Inventory Optimization
 
-## About
-<!--Detailed Description about the project-->
-Tailored Chatbot for Hostel Booking System is a project designed to integrate a chatbot that leverages advanced natural language processing techniques to understand and respond to user queries to the hostel booking system. Traditional hostel booking processes are often time-consuming and involve manual searches and extensive communication with hostel staff. This project seeks to overcome these challenges by creating an easy-to-use chatbot interface that assists students in addressing inquiries.
+A modular, tested Python simulator, reinforcement-learning benchmark, statistical evaluation suite, and Streamlit decision-support dashboard comparing Proximal Policy Optimization (PPO) against fixed base-stock and validation-tuned order-up-to replenishment policies across six synthetic inventory stress scenarios.
 
-## Features
-<!--List the features of the project as shown below-->
-- Implements advance neural network method.
-- A framework based application for deployment purpose.
-- High scalability.
-- Less time complexity.
-- A specific scope of Chatbot response model, using json data format.
+> **Implementation Notice:** Because original experimental notebooks/configurations were not present in the repository, all simulator dynamics, 14 state features, cost coefficients, lead-time rules, storage capacities, PPO hyperparameters, and seed partitions are defined transparently in `config/default.yaml` and `config/scenarios.yaml` as a **new provisional implementation**, not an exact reproduction of prior reported numbers.
 
-## Requirements
-<!--List the requirements of the project as shown below-->
-* Operating System: Requires a 64-bit OS (Windows 10 or Ubuntu) for compatibility with deep learning frameworks.
-* Development Environment: Python 3.6 or later is necessary for coding the sign language detection system.
-* Deep Learning Frameworks: TensorFlow for model training, MediaPipe for hand gesture recognition.
-* Image Processing Libraries: OpenCV is essential for efficient image processing and real-time hand gesture recognition.
-* Version Control: Implementation of Git for collaborative development and effective code management.
-* IDE: Use of VSCode as the Integrated Development Environment for coding, debugging, and version control integration.
-* Additional Dependencies: Includes scikit-learn, TensorFlow (versions 2.4.1), TensorFlow GPU, OpenCV, and Mediapipe for deep learning tasks.
+## Project Structure
 
-## System Architecture
-<!--Embed the system architecture diagram as shown below-->
+```text
+├── config/                  # Experiment & scenario YAML configurations
+├── src/inventory_rl/        # Core library package (editable install)
+│   ├── environment/         # Gymnasium env, transition dynamics, 6 scenarios
+│   ├── agents/              # Stable-Baselines3 PPO training & loading
+│   ├── policies/            # Fixed base-stock & validation-tuned order-up-to
+│   ├── evaluation/          # Episode runner, metrics, paired bootstrap/t statistics
+│   ├── visualization/       # High-DPI Matplotlib figures and summary CSV tables
+│   └── utils/               # Config validation, seeding, logging
+├── app/                     # Streamlit interactive dashboard
+├── scripts/                 # CLI entry points
+├── tests/                   # Automated pytest suite
+├── docs/                    # Methodology, experiment protocol, limitations
+├── models/                  # Saved PPO artifacts & metadata
+├── results/                 # Timestamped run outputs (results/<run_id>/)
+└── logs/                    # Training & run logs
+```
 
-![Screenshot 2023-11-25 133637](https://github.com/<<yourusername>>/Hand-Gesture-Recognition-System/assets/75235455/a60c11f3-0a11-47fb-ac89-755d5f45c995)
+## Setup
 
+### Windows (PowerShell)
 
-## Output
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .
+```
 
-<!--Embed the Output picture at respective places as shown below as shown below-->
-#### Output1 - Name of the output
+If PowerShell blocks script activation:
 
-![Screenshot 2023-11-25 134037](https://github.com/<<yourusername>>/Hand-Gesture-Recognition-System/assets/75235455/8c2b6b5c-5ed2-4ec4-b18e-5b6625402c16)
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+```
 
-#### Output2 - Name of the output
-![Screenshot 2023-11-25 134253](https://github.com/<<yourusername>>/Hand-Gesture-Recognition-System/assets/75235455/5e05c981-05ca-4aaa-aea2-d918dcf25cb7)
+### macOS / Linux (Bash/Zsh)
 
-Detection Accuracy: 96.7%
-Note: These metrics can be customized based on your actual performance evaluations.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .
+```
 
+## CLI Commands
 
-## Results and Impact
-<!--Give the results and impact as shown below-->
-The Sign Language Detection System enhances accessibility for individuals with hearing and speech impairments, providing a valuable tool for inclusive communication. The project's integration of computer vision and deep learning showcases its potential for intuitive and interactive human-computer interaction.
+```powershell
+python scripts/validate_environment.py
+python scripts/train.py
+python scripts/evaluate.py
+python scripts/run_all.py
+streamlit run app/dashboard.py
+pytest -q
+```
 
-This project serves as a foundation for future developments in assistive technologies and contributes to creating a more inclusive and accessible digital environment.
+## Documentation
 
-## Articles published / References
-1. N. S. Gupta, S. K. Rout, S. Barik, R. R. Kalangi, and B. Swampa, “Enhancing Heart Disease Prediction Accuracy Through Hybrid Machine Learning Methods ”, EAI Endorsed Trans IoT, vol. 10, Mar. 2024.
-2. A. A. BIN ZAINUDDIN, “Enhancing IoT Security: A Synergy of Machine Learning, Artificial Intelligence, and Blockchain”, Data Science Insights, vol. 2, no. 1, Feb. 2024.
+- [Methodology](docs/methodology.md): 14 state features, daily transition order, cost formulation, and policies.
+- [Experiment Protocol](docs/experiment_protocol.md): Seed partitioning, six scenarios, evaluation metrics, and paired inference.
+- [Limitations](docs/limitations.md): Synthetic single-item boundaries, provisional assumptions, and single-seed RL scope.
 
+## Interactive Demo & Unknown / OOD Stress Test
 
+Run `streamlit run app/dashboard.py` to launch the interactive demo dashboard featuring:
 
+- **1. Live 180-Day Demo:** Switch across all 6 benchmark scenarios, policies, and held-out seeds with cost breakdown, synchronized trajectory charts, and PPO's day-by-day 14-feature decision inspector.
+- **2. Unknown / OOD Stress Test:** Evaluate PPO against **5 unseen preset scenarios** defined in `config/unknown_scenarios.yaml` (strictly disjoint from training and validation tuning) or build **any custom scenario live** with interactive sliders, including multi-seed generalization win rates (`seeds 9000+`) and honest reporting of cases where baselines outperform PPO.
+- **3. Overall Performance & Statistics:** Full 180-episode benchmark summary, paired confidence intervals, and scenario-level cost-difference chart.
 
+## Latest Recorded Experiment (`eval_20261214_182217_790371`, Provisional Implementation)
+
+Evaluated across all 6 scenarios × 30 held-out seeds (`180` episodes per policy, `0` failed episodes; single PPO training seed `42` for `251,904` actual timesteps; validation-tuned order-up-to `S* = 260.0` vs fixed base-stock `160.0`):
+
+- **PPO Agent:** Mean cost `34,702.63`, fulfillment `99.96%`, mean backlog `6.19`, final backlog `3.38`.
+- **Tuned Order-Up-To (`S* = 260`):** Mean cost `58,172.11`, fulfillment `99.94%`, mean backlog `13.05`, final backlog `5.64`.
+- **Fixed Base-Stock (`160`):** Mean cost `88,722.80`, fulfillment `99.63%`, mean backlog `39.02`, final backlog `30.51`.
+- **Paired Cost Differences (N = 180):**
+  - PPO minus Fixed Base-Stock: `-54,020.17` (`-60.89%`), 95% Bootstrap CI `[-67,206.61, -41,519.66]`.
+  - PPO minus Tuned Order-Up-To: `-23,469.48` (`-40.34%`), 95% Bootstrap CI `[-28,030.75, -19,313.57]`.
+- **Scenario-Level Exceptions:** Fixed Base-Stock had lower mean cost than PPO under `limited_storage_cost_shift` (`34,718.21` vs `39,838.04`), and Tuned Order-Up-To had lower mean cost than PPO under `supplier_delays` (`25,180.79` vs `26,568.41`).
